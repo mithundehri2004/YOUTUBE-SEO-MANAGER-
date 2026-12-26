@@ -3,179 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Optimize Studio — Open Source YouTube SEO</title>
+  <title>YouTube SEO Studio (API v3 Read-Only Optimizer)</title>
   <style>
     :root {
-      --bg: #0f1219;
-      --card: #181d27;
-      --card-hover: #1f2633;
-      --border: #2a3242;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #0f1219; --card: #181d27; --hover: #1f2633; --border: #2a3242;
+      --text: #f3f4f6; --muted: #9ca3af; --accent: #3b82f6;
+      --green: #10b981; --amber: #f59e0b; --red: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 780px; }
-
-    /* Header */
-    header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; font-weight: 700; }
-    .brand-icon { background: var(--accent); color: #fff; width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; font-size: 0.9rem; }
+    .app { width: 100%; max-width: 980px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .brand { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .badge { font-size: 0.72rem; background: rgba(16,185,129,.15); color: var(--green); padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(16,185,129,.3); }
-
-    /* Tabs */
-    .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-top: 12px; }
-    .tab { padding: 10px 4px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.95rem; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; }
-    .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-    .score-pill { color: var(--green); font-size: 0.85rem; font-weight: 700; }
-
-    /* Cards & Inputs */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 16px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input, textarea, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; outline: none; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, textarea, select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 0.92rem; outline: none; }
     input:focus, textarea:focus { border-color: var(--accent); }
-    textarea { resize: vertical; line-height: 1.5; }
-    .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
     .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
-    .btn:hover { opacity: 0.92; }
     .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-ghost:hover { background: var(--card-hover); }
-    .counter { font-size: 0.78rem; color: var(--muted); text-align: right; margin-top: 6px; }
-
-    /* Tags */
-    .tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .tag { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; }
-    .tag-score { font-weight: 700; color: var(--green); font-size: 0.85rem; }
-    .tag-score.mid { color: var(--amber); }
-    .tag-x { color: var(--muted); cursor: pointer; font-weight: bold; margin-left: 2px; }
-    .tag-x:hover { color: var(--red); }
-
-    /* Suggestions & Feedback */
-    .suggestion-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
-    .suggestion-item:hover { border-color: var(--accent); }
-    .s-score { background: rgba(16,185,129,.15); color: var(--green); padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.88rem; min-width: 40px; text-align: center; }
-    .fb-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
-    .dot.green { background: var(--green); }
-    .dot.amber { background: var(--amber); }
-    .dot.red { background: var(--red); }
-
-    /* Content Audit */
-    .audit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .timestamp { font-size: 0.8rem; background: var(--card-hover); padding: 2px 8px; border-radius: 6px; color: var(--muted); font-family: monospace; }
-
-    .hidden { display: none; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #052e16; font-weight: 700; padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; opacity: 0; transition: 0.25s; pointer-events: none; }
+    .btn-ghost:hover { background: var(--hover); }
+    .video-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .video-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+    .video-item:hover, .video-item.active { border-color: var(--accent); background: var(--hover); }
+    .v-info { display: flex; gap: 12px; align-items: center; min-width: 0; }
+    .thumb { width: 72px; height: 42px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+    .v-title { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 520px; }
+    .v-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .score { padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+    .score.high { background: rgba(16,185,129,.15); color: var(--green); }
+    .score.mid { background: rgba(245,158,11,.15); color: var(--amber); }
+    .score.low { background: rgba(239,68,68,.15); color: var(--red); }
+    .check-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .check { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.82rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot.g { background: var(--green); } .dot.a { background: var(--amber); } .dot.r { background: var(--red); }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #052e16; font-weight: 700; padding: 8px 16px; border-radius: 99px; font-size: 0.85rem; opacity: 0; transition: 0.2s; pointer-events: none; }
     .toast.show { opacity: 1; }
+    @media (max-width: 720px) { .grid, .check-list { grid-template-columns: 1fr; } .v-title { max-width: 210px; } }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand">
-        <div class="brand-icon">↗</div>
-        <span>Optimize Studio</span>
-      </div>
-      <span class="badge">Free &amp; Open Source</span>
+      <div class="brand">↗ YouTube SEO Studio <span class="badge">API v3 Only</span></div>
+      <span style="font-size:0.8rem; color:var(--muted)" id="quotaLabel">Quota used: 0 units</span>
     </header>
 
-    <!-- Input / Generator Bar -->
+    <!-- API Setup -->
     <div class="card">
-      <label>Enter Video Topic / Main Keyword (or paste a YouTube Video ID with API key)</label>
-      <div class="row" style="margin-top:0">
-        <input id="topicInput" type="text" placeholder="e.g., investing vs trading for beginners" value="investing vs trading" style="flex:1" />
-        <select id="nicheSelect" style="width:150px">
-          <option value="finance">Finance / Investing</option>
-          <option value="tech">Tech / Coding</option>
-          <option value="general">General / Creator</option>
-        </select>
-        <button class="btn" onclick="autoOptimize()">⚡ Auto-Optimize</button>
+      <div class="grid">
+        <div>
+          <label>YouTube Data API v3 Key (stored only in your browser)</label>
+          <input id="apiKey" type="password" placeholder="AIzaSy..." />
+        </div>
+        <div>
+          <label>Channel Handle or Channel ID</label>
+          <input id="channelRef" type="text" placeholder="@YourChannel or UC..." />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="fetchAllChannelVideos()">Fetch Every Uploaded Video</button>
+        <button class="btn btn-ghost" onclick="exportCSV()">Export Audit CSV</button>
+        <span id="status" style="font-size:0.85rem; color:var(--muted)"></span>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab('seo', this)">SEO</div>
-      <div class="tab" onclick="switchTab('title', this)">Title <span class="score-pill" id="tabTitleScore">90</span></div>
-      <div class="tab" onclick="switchTab('content', this)">Content</div>
-      <div class="tab" onclick="switchTab('api', this)">API Sync</div>
-    </div>
-
-    <!-- SEO Tab -->
-    <div id="tab-seo">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
-          <label style="margin:0">SEO Description</label>
-          <div style="display:flex; gap:8px">
-            <button class="btn btn-ghost" style="padding:4px 10px; font-size:0.78rem" onclick="generateDescription()">↻ Regenerate</button>
-            <button class="btn btn-ghost" style="padding:4px 10px; font-size:0.78rem" onclick="copyText('descBox', 'Description copied!')">Copy</button>
-          </div>
+    <!-- Video List -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
+        <label style="margin:0">Uploaded Videos (<span id="videoCount">0</span>)</label>
+        <div style="display:flex; gap:8px">
+          <input id="searchBox" type="text" placeholder="Filter videos..." oninput="renderVideos()" style="width:180px; padding:6px 8px; font-size:0.82rem" />
+          <select id="sortSelect" style="width:170px; padding:6px 8px; font-size:0.82rem" onchange="renderVideos()">
+            <option value="score_asc">Lowest SEO Score First</option>
+            <option value="views_desc">Most Views First</option>
+            <option value="newest">Newest First</option>
+          </select>
         </div>
-        <textarea id="descBox" rows="7" maxlength="5000" oninput="updateDescCount()"></textarea>
-        <div class="counter"><span id="descCount">0</span> of 5000</div>
       </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center">
-          <label style="margin:0">Ranked Tags &amp; Keywords</label>
-          <button class="btn btn-ghost" style="padding:4px 10px; font-size:0.78rem" onclick="copyTags()">Copy All Tags</button>
-        </div>
-        <div class="row">
-          <input id="newTagInput" type="text" placeholder="Add a custom tag..." style="flex:1" onkeydown="if(event.key==='Enter') addCustomTag()" />
-          <button class="btn btn-ghost" onclick="addCustomTag()">+ Add</button>
-        </div>
-        <div class="tags-wrap" id="tagsContainer"></div>
+      <div class="video-list" id="videoList">
+        <div style="color:var(--muted); font-size:0.88rem; padding:12px 0">Enter your API key and channel handle/ID above to fetch all uploaded videos.</div>
       </div>
     </div>
 
-    <!-- Title Tab -->
-    <div id="tab-title" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
-          <label style="margin:0">Video Title</label>
-          <span class="s-score" id="mainTitleScore">90</span>
-        </div>
-        <input id="titleBox" type="text" maxlength="100" oninput="analyzeTitle()" value="3 Ways to Know If You're Actually Trading #Investing #Stocks #Finance" />
-        <div class="counter"><span id="titleCount">0</span>/100</div>
+    <!-- Optimizer Panel -->
+    <div class="card" id="editorCard" style="display:none">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
+        <strong id="editorHeader">Optimize Video</strong>
+        <button class="btn" onclick="autoOptimizeCurrent()">⚡ Generate Optimized SEO</button>
       </div>
 
-      <div class="card">
-        <label>High-CTR Title Suggestions (click to apply)</label>
-        <div id="titleSuggestions"></div>
+      <div class="check-list" id="seoChecklist"></div>
+
+      <label>Optimized Title (<span id="tCount">0</span>/100)</label>
+      <div class="row" style="margin-top:0; margin-bottom:10px">
+        <input id="optTitle" maxlength="100" oninput="updateLiveStats()" style="flex:1" />
+        <button class="btn btn-ghost" onclick="copyEl('optTitle', 'Title copied!')">Copy Title</button>
       </div>
 
-      <div class="card">
-        <label>Title Feedback Checklist</label>
-        <div id="titleFeedback"></div>
+      <label>Optimized Description (<span id="dCount">0</span>/5000)</label>
+      <textarea id="optDesc" rows="6" maxlength="5000" oninput="updateLiveStats()"></textarea>
+      <div class="row" style="margin-top:6px; margin-bottom:10px">
+        <button class="btn btn-ghost" onclick="copyEl('optDesc', 'Description copied!')">Copy Description</button>
       </div>
-    </div>
 
-    <!-- Content Tab -->
-    <div id="tab-content" class="hidden">
-      <div class="card">
-        <label>Retention &amp; Pacing Audit Blueprint</label>
-        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px">Use this timestamped checklist before exporting your video or Short to prevent early viewer drop-off.</p>
-        <div id="contentAudit"></div>
-      </div>
-    </div>
-
-    <!-- API Sync Tab -->
-    <div id="tab-api" class="hidden">
-      <div class="card">
-        <label>Optional: Live YouTube Data API v3 Integration</label>
-        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px">Keys stay strictly inside your browser (localStorage). Never commit API keys to GitHub.</p>
-        <label>YouTube Data API v3 Key</label>
-        <input id="apiKeyInput" type="password" placeholder="AIzaSy..." style="margin-bottom:10px" />
-        <label>YouTube Video ID (e.g., dQw4w9WgXcQ)</label>
-        <div class="row" style="margin-top:0">
-          <input id="videoIdInput" type="text" placeholder="Video ID" style="flex:1" />
-          <button class="btn" onclick="fetchYouTubeVideo()">Fetch Video</button>
-        </div>
-        <div id="apiStatus" style="margin-top:10px; font-size:0.85rem; color:var(--muted)"></div>
+      <label>Optimized Tags (<span id="tagCount">0</span> tags — comma-separated)</label>
+      <textarea id="optTags" rows="2" oninput="updateLiveStats()"></textarea>
+      <div class="row">
+        <button class="btn btn-ghost" onclick="copyEl('optTags', 'Tags copied!')">Copy Tags</button>
+        <a id="studioLink" target="_blank" class="btn" style="text-decoration:none">Open in YouTube Studio ↗</a>
       </div>
     </div>
   </div>
@@ -183,25 +122,17 @@
   <div class="toast" id="toast">Copied!</div>
 
   <script>
-    const NICHE_KEYWORDS = {
-      finance: [
-        { k: "stock market", s: 79 }, { k: "wealth building", s: 76 }, { k: "finance tips", s: 74 },
-        { k: "investing vs trading", s: 67 }, { k: "how to build wealth", s: 67 },
-        { k: "personal finance tips", s: 67 }, { k: "stock market basics", s: 65 },
-        { k: "long term investing", s: 64 }, { k: "beginner investing", s: 63 }
-      ],
-      tech: [
-        { k: "coding tutorial", s: 78 }, { k: "web development", s: 75 }, { k: "github pages", s: 73 },
-        { k: "ai tools", s: 72 }, { k: "seo optimization", s: 70 }, { k: "automation", s: 68 },
-        { k: "javascript project", s: 66 }, { k: "open source", s: 65 }
-      ],
-      general: [
-        { k: "youtube seo", s: 77 }, { k: "how to grow on youtube", s: 75 }, { k: "viral shorts", s: 72 },
-        { k: "content creator tips", s: 69 }, { k: "ranking keywords", s: 67 }, { k: "beginner guide", s: 64 }
-      ]
-    };
+    let allVideos = [];
+    let selectedId = null;
+    let quotaUsed = 0;
 
-    let tags = [];
+    const savedKey = localStorage.getItem("yt_api_key");
+    if (savedKey) document.getElementById("apiKey").value = savedKey;
+
+    function addQuota(n) {
+      quotaUsed += n;
+      document.getElementById("quotaLabel").textContent = `Quota used: ${quotaUsed} units`;
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -210,178 +141,186 @@
       setTimeout(() => t.classList.remove("show"), 1800);
     }
 
-    function switchTab(id, el) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      el.classList.add("active");
-      ["seo", "title", "content", "api"].forEach(name => {
-        document.getElementById("tab-" + name).classList.toggle("hidden", name !== id);
-      });
-    }
-
-    function autoOptimize() {
-      const topic = document.getElementById("topicInput").value.trim() || "youtube seo";
-      const niche = document.getElementById("nicheSelect").value;
-      tags = [
-        { k: topic.toLowerCase(), s: 82 },
-        ...NICHE_KEYWORDS[niche].filter(item => item.k !== topic.toLowerCase())
-      ];
-      renderTags();
-      generateDescription();
-      generateTitleSuggestions(topic);
-      analyzeTitle();
-      renderContentAudit(topic);
-      showToast("Optimization complete!");
-    }
-
-    function generateDescription() {
-      const topic = document.getElementById("topicInput").value.trim() || "this topic";
-      const topTags = tags.slice(0, 5).map(t => t.k).join(", ");
-      const hashtags = tags.slice(0, 3).map(t => "#" + t.k.replace(/[^a-zA-Z0-9]/g, "")).join(" ");
-      const desc = `Are you confused about whether your current approach to ${topic} is actually working? In this video, we break down the 3 key signs you need to watch for so you can avoid costly mistakes and get better results faster.\n\nMany beginners start without a clear framework, but understanding ${topTags} is crucial for long-term success.\n\n✅ What you'll learn:\n• The #1 mistake people make with ${topic}\n• How to spot the difference immediately\n• Actionable steps you can apply today\n\nSubscribe for more practical breakdowns and drop your questions in the comments!\n\n${hashtags}`;
-      document.getElementById("descBox").value = desc;
-      updateDescCount();
-    }
-
-    function updateDescCount() {
-      document.getElementById("descCount").textContent = document.getElementById("descBox").value.length;
-    }
-
-    function renderTags() {
-      const wrap = document.getElementById("tagsContainer");
-      wrap.innerHTML = tags.map((t, idx) => `
-        <span class="tag">
-          <span class="tag-score ${t.s < 65 ? "mid" : ""}">${t.s}</span>
-          <span>${t.k}</span>
-          <span class="tag-x" onclick="removeTag(${idx})">×</span>
-        </span>
-      `).join("");
-    }
-
-    function removeTag(idx) {
-      tags.splice(idx, 1);
-      renderTags();
-    }
-
-    function addCustomTag() {
-      const input = document.getElementById("newTagInput");
-      const val = input.value.trim().toLowerCase();
-      if (!val) return;
-      const score = Math.min(85, Math.max(58, 60 + Math.floor(Math.random() * 22)));
-      tags.unshift({ k: val, s: score });
-      input.value = "";
-      renderTags();
-    }
-
-    function copyText(id, msg) {
+    function copyEl(id, msg) {
       navigator.clipboard.writeText(document.getElementById(id).value);
       showToast(msg);
     }
 
-    function copyTags() {
-      navigator.clipboard.writeText(tags.map(t => t.k).join(", "));
-      showToast("All tags copied for YouTube Studio!");
-    }
+    function evaluateSEO(title, desc, tags) {
+      const tLen = (title || "").length;
+      const dLen = (desc || "").length;
+      const tCount = (tags || []).length;
+      const hasHook = /(\d+|how|why|stop|secret|ways|guide|tips|best|truth)/i.test(title || "");
+      const hasTagsInDesc = (tags || []).slice(0, 3).some(t => (desc || "").toLowerCase().includes(t.toLowerCase()));
+      const hasHashtag = /#\w+/.test((title || "") + " " + (desc || ""));
 
-    function generateTitleSuggestions(topic) {
-      const cap = topic.charAt(0).toUpperCase() + topic.slice(1);
-      const list = [
-        { text: `3 Ways to Know If You're Getting ${cap} Wrong`, score: 94 },
-        { text: `${cap}: Are You Playing the Right Game?`, score: 90 },
-        { text: `Stop Wasting Time on ${cap} (Do This Instead)`, score: 85 }
-      ];
-      document.getElementById("titleSuggestions").innerHTML = list.map(item => `
-        <div class="suggestion-item" onclick="applyTitle('${item.text.replace(/'/g, "\\'")}')">
-          <span>${item.text}</span>
-          <span class="s-score">${item.score}</span>
-        </div>
-      `).join("");
-    }
-
-    function applyTitle(text) {
-      document.getElementById("titleBox").value = text;
-      analyzeTitle();
-      showToast("Title applied!");
-    }
-
-    function analyzeTitle() {
-      const title = document.getElementById("titleBox").value.trim();
-      const len = title.length;
-      document.getElementById("titleCount").textContent = len;
-
-      const hasHook = /(\d+|why|how|stop|ways|truth|secret|mistake|actually)/i.test(title);
-      const goodLen = len >= 35 && len <= 75;
-      const hasHashtag = /#\w+/.test(title);
-
-      let score = 65;
+      let score = 0;
+      if (tLen >= 35 && tLen <= 75) score += 25; else if (tLen > 15) score += 12;
       if (hasHook) score += 15;
-      if (goodLen) score += 12;
-      if (len > 0 && len <= 100) score += 5;
-      if (score > 98) score = 98;
+      if (dLen >= 250) score += 20; else if (dLen >= 80) score += 10;
+      if (tCount >= 8) score += 20; else if (tCount >= 3) score += 10;
+      if (hasHashtag) score += 10;
+      if (hasTagsInDesc) score += 10;
 
-      document.getElementById("mainTitleScore").textContent = score;
-      document.getElementById("tabTitleScore").textContent = score;
-
-      const checks = [
-        { ok: hasHook ? "green" : "amber", text: hasHook ? "Your title evokes intrigue, desire for knowledge, or FOMO." : "Add a number or curiosity hook (e.g., '3 Ways', 'Stop', 'Why')." },
-        { ok: goodLen ? "green" : "amber", text: goodLen ? "Your title length is optimal for mobile and search display." : "Aim for 35–75 characters so the full title stays visible." },
-        { ok: len > 10 ? "green" : "red", text: "It's clear what your video is about and easy to understand." },
-        { ok: hasHashtag ? "green" : "amber", text: hasHashtag ? "Includes discoverable hashtags for Shorts/search feed." : "Optional: Add 1–3 concise hashtags for YouTube Shorts." }
-      ];
-
-      document.getElementById("titleFeedback").innerHTML = checks.map(c => `
-        <div class="fb-item">
-          <div class="dot ${c.ok}"></div>
-          <span>${c.text}</span>
-        </div>
-      `).join("");
+      return { score: Math.min(100, score), tLen, dLen, tCount, hasHook, hasHashtag, hasTagsInDesc };
     }
 
-    function renderContentAudit(topic) {
-      const items = [
-        { t: "0:02", title: "The Hook", color: "red", tip: `Open immediately with the payoff or bold claim about "${topic}". Skip greetings like "Hey guys, welcome back."` },
-        { t: "0:11", title: "Re-Hooks & Pacing", color: "amber", tip: "Introduce a pattern interrupt, on-screen stat, or promise what's coming in point #3 so viewers don't swipe away." },
-        { t: "0:23", title: "B-roll & Editing", color: "green", tip: "Cut to supporting visuals, charts, or quick zoom-ins every 3–5 seconds during explanations to maintain retention." }
-      ];
-      document.getElementById("contentAudit").innerHTML = items.map(i => `
-        <div class="fb-item" style="flex-direction:column; gap:6px">
-          <div class="audit-header" style="width:100%">
-            <strong>${i.title}</strong>
-            <span class="timestamp">${i.t}</span>
-          </div>
-          <span style="color:var(--muted); font-size:0.88rem">${i.tip}</span>
-        </div>
-      `).join("");
-    }
+    async function fetchAllChannelVideos() {
+      const key = document.getElementById("apiKey").value.trim();
+      const ref = document.getElementById("channelRef").value.trim();
+      const status = document.getElementById("status");
+      if (!key || !ref) { status.textContent = "Enter both API key and channel handle/ID."; return; }
+      localStorage.setItem("yt_api_key", key);
 
-    async function fetchYouTubeVideo() {
-      const key = document.getElementById("apiKeyInput").value.trim();
-      const id = document.getElementById("videoIdInput").value.trim();
-      const status = document.getElementById("apiStatus");
-      if (!key || !id) { status.textContent = "Please enter both an API key and a Video ID."; return; }
-      status.textContent = "Fetching video metadata...";
       try {
-        const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`);
-        const data = await res.json();
-        if (!data.items || !data.items.length) { status.textContent = "Video not found or invalid API key."; return; }
-        const s = data.items[0].snippet;
-        document.getElementById("titleBox").value = s.title;
-        document.getElementById("descBox").value = s.description;
-        document.getElementById("topicInput").value = s.title.split("#")[0].trim();
-        if (s.tags && s.tags.length) {
-          tags = s.tags.map(k => ({ k, s: 65 + Math.floor(Math.random() * 15) }));
-          renderTags();
+        status.textContent = "1/3 Resolving channel uploads playlist...";
+        const param = ref.startsWith("UC") ? `id=${encodeURIComponent(ref)}` : `forHandle=${encodeURIComponent(ref.replace(/^@/, ""))}`;
+        const chRes = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails&${param}&key=${encodeURIComponent(key)}`);
+        addQuota(1);
+        const chData = await chRes.json();
+        if (!chData.items || !chData.items.length) {
+          status.textContent = "Channel not found. Check handle or ID.";
+          return;
         }
-        updateDescCount();
-        analyzeTitle();
-        status.textContent = "Loaded live video metadata!";
+        const uploadsId = chData.items[0].contentDetails.relatedPlaylists.uploads;
+
+        status.textContent = "2/3 Fetching all video IDs...";
+        let videoIds = [];
+        let pageToken = "";
+        do {
+          const pUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${uploadsId}&maxResults=50&pageToken=${pageToken}&key=${encodeURIComponent(key)}`;
+          const pRes = await fetch(pUrl);
+          addQuota(1);
+          const pData = await pRes.json();
+          (pData.items || []).forEach(it => videoIds.push(it.contentDetails.videoId));
+          pageToken = pData.nextPageToken || "";
+        } while (pageToken);
+
+        status.textContent = `3/3 Loading metadata for ${videoIds.length} videos...`;
+        allVideos = [];
+        for (let i = 0; i < videoIds.length; i += 50) {
+          const batch = videoIds.slice(i, i + 50).join(",");
+          const vUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${batch}&key=${encodeURIComponent(key)}`;
+          const vRes = await fetch(vUrl);
+          addQuota(1);
+          const vData = await vRes.json();
+          (vData.items || []).forEach(v => {
+            const tags = v.snippet.tags || [];
+            const title = v.snippet.title || "";
+            const description = v.snippet.description || "";
+            allVideos.push({
+              id: v.id, title, description, tags,
+              publishedAt: v.snippet.publishedAt,
+              thumb: (v.snippet.thumbnails.medium || v.snippet.thumbnails.default || {}).url || "",
+              views: Number(v.statistics.viewCount || 0),
+              score: evaluateSEO(title, description, tags).score
+            });
+          });
+        }
+
+        document.getElementById("videoCount").textContent = allVideos.length;
+        status.textContent = `Loaded ${allVideos.length} videos!`;
+        renderVideos();
       } catch (err) {
-        status.textContent = "Error fetching video: " + err.message;
+        status.textContent = "Error: " + err.message;
       }
     }
 
-    // Initialize on load
-    autoOptimize();
+    function renderVideos() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const list = allVideos.filter(v => !q || v.title.toLowerCase().includes(q));
+      if (sort === "score_asc") list.sort((a, b) => a.score - b.score);
+      if (sort === "views_desc") list.sort((a, b) => b.views - a.views);
+      if (sort === "newest") list.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+
+      document.getElementById("videoList").innerHTML = list.map(v => {
+        const cls = v.score >= 80 ? "high" : v.score >= 55 ? "mid" : "low";
+        return `
+          <div class="video-item ${v.id === selectedId ? "active" : ""}" onclick="selectVideo('${v.id}')">
+            <div class="v-info">
+              <img class="thumb" src="${v.thumb}" alt="" />
+              <div style="min-width:0">
+                <div class="v-title">${v.title}</div>
+                <div class="v-meta">${v.views.toLocaleString()} views • ${v.tags.length} tags • ${v.publishedAt.slice(0,10)}</div>
+              </div>
+            </div>
+            <span class="score ${cls}">${v.score}</span>
+          </div>
+        `;
+      }).join("") || `<div style="color:var(--muted); font-size:0.88rem; padding:12px 0">No matching videos.</div>`;
+    }
+
+    function selectVideo(id) {
+      selectedId = id;
+      const v = allVideos.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById("editorCard").style.display = "block";
+      document.getElementById("editorHeader").textContent = `Optimize: ${v.title.slice(0, 50)}`;
+      document.getElementById("optTitle").value = v.title;
+      document.getElementById("optDesc").value = v.description;
+      document.getElementById("optTags").value = v.tags.join(", ");
+      document.getElementById("studioLink").href = `https://studio.youtube.com/video/${v.id}/edit`;
+      updateLiveStats();
+      renderVideos();
+    }
+
+    function updateLiveStats() {
+      const title = document.getElementById("optTitle").value;
+      const desc = document.getElementById("optDesc").value;
+      const tags = document.getElementById("optTags").value.split(",").map(t => t.trim()).filter(Boolean);
+      const res = evaluateSEO(title, desc, tags);
+
+      document.getElementById("tCount").textContent = res.tLen;
+      document.getElementById("dCount").textContent = res.dLen;
+      document.getElementById("tagCount").textContent = res.tCount;
+
+      const checks = [
+        { c: res.tLen >= 35 && res.tLen <= 75 ? "g" : "a", txt: `Title length: ${res.tLen} chars (target 35–75)` },
+        { c: res.hasHook ? "g" : "a", txt: res.hasHook ? "Title has a CTR hook word/number" : "Add a hook word (How, Why, 3 Ways, Stop)" },
+        { c: res.dLen >= 250 ? "g" : "a", txt: `Description: ${res.dLen} chars (target 250+)` },
+        { c: res.tCount >= 8 ? "g" : "a", txt: `Tags count: ${res.tCount} (target 8–15)` }
+      ];
+      document.getElementById("seoChecklist").innerHTML = checks.map(i => `
+        <div class="check"><span class="dot ${i.c}"></span><span>${i.txt}</span></div>
+      `).join("");
+    }
+
+    function autoOptimizeCurrent() {
+      const v = allVideos.find(x => x.id === selectedId);
+      if (!v) return;
+      const cleanTopic = v.title.replace(/#\w+/g, "").trim();
+      const words = cleanTopic.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+      const baseTags = Array.from(new Set([
+        ...v.tags,
+        cleanTopic.toLowerCase().slice(0, 45),
+        words.slice(0, 2).join(" "),
+        words[0] ? `${words[0]} tutorial` : "youtube guide",
+        words[0] ? `${words[0]} for beginners` : "beginner guide",
+        "how to", "tips"
+      ])).filter(Boolean).slice(0, 15);
+
+      const newTitle = cleanTopic.length < 48 ? `${cleanTopic} | Complete Guide` : cleanTopic;
+      const hashtags = baseTags.slice(0, 3).map(t => "#" + t.replace(/[^a-zA-Z0-9]/g, "")).join(" ");
+      const newDesc = `${v.description.trim() ? v.description.trim() + "\n\n" : ""}In this video, we break down ${cleanTopic} step by step so you can avoid common mistakes and get better results.\n\nKeywords covered: ${baseTags.slice(0, 6).join(", ")}.\n\n${hashtags}`;
+
+      document.getElementById("optTitle").value = newTitle.slice(0, 100);
+      document.getElementById("optDesc").value = newDesc.slice(0, 5000);
+      document.getElementById("optTags").value = baseTags.join(", ");
+      updateLiveStats();
+      showToast("Optimized! Copy & paste into Studio.");
+    }
+
+    function exportCSV() {
+      if (!allVideos.length) { showToast("Fetch videos first!"); return; }
+      const rows = [["Video ID", "Current Title", "SEO Score", "Views", "Tags Count", "Studio URL"]];
+      allVideos.forEach(v => rows.push([v.id, `"${v.title.replace(/"/g, '""')}"`, v.score, v.views, v.tags.length, `https://studio.youtube.com/video/${v.id}/edit`]));
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "youtube-seo-audit.csv";
+      a.click();
+    }
   </script>
 </body>
 </html>
-
