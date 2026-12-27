@@ -28,10 +28,11 @@
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
     .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.86rem; }
     .btn-green { background: var(--green); color: #052e16; }
+    .btn-amber { background: var(--amber); color: #1c1917; }
     .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-ghost:hover { background: var(--hover); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .video-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .video-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
     .video-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; }
     .video-item:hover, .video-item.active { border-color: var(--accent); background: var(--hover); }
     .v-info { display: flex; gap: 10px; align-items: center; min-width: 0; }
@@ -42,12 +43,15 @@
     .score.high { background: rgba(16,185,129,.15); color: var(--green); }
     .score.mid { background: rgba(245,158,11,.15); color: var(--amber); }
     .score.low { background: rgba(239,68,68,.15); color: var(--red); }
-    .tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-    .tab { padding: 8px 4px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.9rem; border-bottom: 2px solid transparent; }
+    .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--border); margin-bottom: 12px; overflow-x: auto; }
+    .tab { padding: 8px 4px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: 0.88rem; border-bottom: 2px solid transparent; white-space: nowrap; }
     .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+    .s-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; font-size: 0.86rem; }
+    .s-box:hover { border-color: var(--accent); }
+    .comp-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px; margin-top: 8px; font-size: 0.82rem; }
     canvas { width: 100%; max-width: 640px; height: auto; border-radius: 10px; border: 1px solid var(--border); display: block; margin: 10px 0; background: #000; }
     .hidden { display: none; }
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #052e16; font-weight: 700; padding: 8px 16px; border-radius: 99px; font-size: 0.84rem; opacity: 0; transition: 0.2s; pointer-events: none; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #052e16; font-weight: 700; padding: 8px 16px; border-radius: 99px; font-size: 0.84rem; opacity: 0; transition: 0.2s; pointer-events: none; z-index: 99; }
     .toast.show { opacity: 1; }
     @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .v-title { max-width: 190px; } }
   </style>
@@ -55,13 +59,21 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand">↗ YouTube SEO &amp; Thumbnail Studio <span class="badge">Direct OAuth</span></div>
+      <div class="brand">↗ YouTube SEO &amp; Thumbnail Studio <span class="badge">Live AI + Competitor Data</span></div>
       <span style="font-size:0.78rem; color:var(--muted)" id="authStatus">Not signed in</span>
     </header>
 
     <div class="card">
-      <label>Google OAuth 2.0 Web Client ID (pre-configured)</label>
-      <input id="clientId" type="text" value="580454673314-amh81en4jcmc9adovatqp14h1fc73ats.apps.googleusercontent.com" />
+      <div class="grid">
+        <div>
+          <label>Google OAuth 2.0 Web Client ID (pre-configured)</label>
+          <input id="clientId" type="text" value="580454673314-amh81en4jcmc9adovatqp14h1fc73ats.apps.googleusercontent.com" />
+        </div>
+        <div>
+          <label>Gemini API Key (saved privately in your browser)</label>
+          <input id="geminiKey" type="password" placeholder="Paste Gemini API key once..." oninput="saveGeminiKey()" />
+        </div>
+      </div>
       <div class="row">
         <button class="btn" onclick="signInWithGoogle()">🔐 Sign in with Gmail &amp; Fetch All Videos</button>
         <button class="btn btn-green" id="pushAllBtn" onclick="pushAllSEO()" disabled>🚀 Push ALL SEO to YouTube</button>
@@ -78,21 +90,31 @@
 
     <div class="card hidden" id="workspace">
       <div class="tabs">
-        <div class="tab active" onclick="switchTab('seo', this)">Full SEO Package</div>
-        <div class="tab" onclick="switchTab('thumb', this)">Thumbnail Designer (1280×720)</div>
+        <div class="tab active" onclick="switchTab('seo', this)">AI SEO Package</div>
+        <div class="tab" onclick="switchTab('comp', this)">Live Competitors</div>
+        <div class="tab" onclick="switchTab('thumb', this)">Thumbnail Designer</div>
       </div>
 
       <div id="pane-seo">
         <div class="row" style="justify-content:space-between; margin-top:0; margin-bottom:10px">
           <strong id="editorHeader">Video SEO</strong>
-          <button class="btn btn-green" onclick="pushCurrentSEO()">✅ Push Title, Desc &amp; Tags</button>
+          <div class="row" style="margin-top:0">
+            <button class="btn btn-amber" id="researchBtn" onclick="runLiveResearchAndAI()">🔍 Research Top 10 &amp; AI Optimize</button>
+            <button class="btn btn-green" onclick="pushCurrentSEO()">✅ Push to Studio</button>
+          </div>
         </div>
+        <div id="aiTitleSuggestions" style="margin-bottom:10px"></div>
         <label>Optimized Title (<span id="tCount">0</span>/100)</label>
         <input id="optTitle" maxlength="100" oninput="syncEdit()" style="margin-bottom:10px" />
         <label>Optimized Description (<span id="dCount">0</span>/5000)</label>
         <textarea id="optDesc" rows="5" maxlength="5000" oninput="syncEdit()" style="margin-bottom:10px"></textarea>
         <label>Optimized Tags (comma-separated)</label>
         <textarea id="optTags" rows="2" oninput="syncEdit()"></textarea>
+      </div>
+
+      <div id="pane-comp" class="hidden">
+        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:8px">Top-ranking competing videos pulled live from YouTube Search for this video's topic.</p>
+        <div id="compResults"><div style="color:var(--muted); font-size:0.85rem">Tap <strong>Research Top 10 &amp; AI Optimize</strong> in the AI SEO tab to load live competitors.</div></div>
       </div>
 
       <div id="pane-thumb" class="hidden">
@@ -135,8 +157,13 @@
     let selectedId = null;
     let customBgImg = null;
 
-    const savedCid = localStorage.getItem("yt_oauth_client_id") || DEFAULT_CLIENT_ID;
-    document.getElementById("clientId").value = savedCid;
+    document.getElementById("clientId").value = localStorage.getItem("yt_oauth_client_id") || DEFAULT_CLIENT_ID;
+    const savedGKey = localStorage.getItem("gemini_api_key");
+    if (savedGKey) document.getElementById("geminiKey").value = savedGKey;
+
+    function saveGeminiKey() {
+      localStorage.setItem("gemini_api_key", document.getElementById("geminiKey").value.trim());
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -148,8 +175,7 @@
     function switchTab(name, el) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       el.classList.add("active");
-      document.getElementById("pane-seo").classList.toggle("hidden", name !== "seo");
-      document.getElementById("pane-thumb").classList.toggle("hidden", name !== "thumb");
+      ["seo", "comp", "thumb"].forEach(k => document.getElementById("pane-" + k).classList.toggle("hidden", k !== name));
       if (name === "thumb") drawThumbnail();
     }
 
@@ -180,23 +206,6 @@
       return Math.min(100, s);
     }
 
-    function buildOptimization(v) {
-      const clean = v.origTitle.replace(/#\w+/g, "").trim();
-      const words = clean.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-      const optTags = Array.from(new Set([
-        ...v.origTags,
-        clean.toLowerCase().slice(0, 45),
-        words.slice(0, 2).join(" "),
-        words[0] ? `${words[0]} tips` : "tips",
-        words[0] ? `${words[0]} guide` : "guide",
-        "how to"
-      ])).filter(Boolean).slice(0, 15);
-      const optTitle = (clean.length < 45 ? `${clean} | Complete Guide` : clean).slice(0, 100);
-      const hashtags = optTags.slice(0, 3).map(t => "#" + t.replace(/[^a-zA-Z0-9]/g, "")).join(" ");
-      const optDesc = `${v.origDesc.trim() ? v.origDesc.trim() + "\n\n" : ""}In this video, we break down ${clean} step by step.\n\nKeywords: ${optTags.slice(0, 6).join(", ")}.\n\n${hashtags}`.slice(0, 5000);
-      return { optTitle, optDesc, optTags, optScore: evaluateSEO(optTitle, optDesc, optTags) };
-    }
-
     async function fetchAllVideos() {
       const status = document.getElementById("status");
       const headers = { Authorization: `Bearer ${accessToken}` };
@@ -220,15 +229,16 @@
           const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${batch}`, { headers });
           const vData = await vRes.json();
           (vData.items || []).forEach(v => {
-            const item = {
+            const origTitle = v.snippet.title || "", origDesc = v.snippet.description || "", origTags = v.snippet.tags || [];
+            allVideos.push({
               id: v.id, categoryId: v.snippet.categoryId || "22",
-              origTitle: v.snippet.title || "", origDesc: v.snippet.description || "", origTags: v.snippet.tags || [],
+              origTitle, origDesc, origTags,
+              optTitle: origTitle, optDesc: origDesc, optTags: [...origTags],
+              origScore: evaluateSEO(origTitle, origDesc, origTags),
+              optScore: evaluateSEO(origTitle, origDesc, origTags),
               thumb: (v.snippet.thumbnails.medium || v.snippet.thumbnails.default || {}).url || "",
               views: Number(v.statistics.viewCount || 0), synced: false
-            };
-            item.origScore = evaluateSEO(item.origTitle, item.origDesc, item.origTags);
-            Object.assign(item, buildOptimization(item));
-            allVideos.push(item);
+            });
           });
         }
         document.getElementById("videoCount").textContent = allVideos.length;
@@ -248,7 +258,7 @@
               <img class="thumb-mini" src="${v.thumb}" alt="" />
               <div style="min-width:0">
                 <div class="v-title">${v.optTitle}</div>
-                <div class="v-meta">${v.views.toLocaleString()} views • ${v.origScore} → <strong>${v.optScore}</strong> ${v.synced ? "• <span style='color:var(--green)'>✓ LIVE</span>" : ""}</div>
+                <div class="v-meta">${v.views.toLocaleString()} views • Score: ${v.origScore} → <strong>${v.optScore}</strong> ${v.synced ? "• <span style='color:var(--green)'>✓ LIVE</span>" : ""}</div>
               </div>
             </div>
             <span class="score ${cls}">${v.optScore}</span>
@@ -261,12 +271,13 @@
       const v = allVideos.find(x => x.id === id);
       if (!v) return;
       document.getElementById("workspace").classList.remove("hidden");
-      document.getElementById("editorHeader").textContent = v.origTitle.slice(0, 48);
+      document.getElementById("editorHeader").textContent = v.origTitle.slice(0, 44);
       document.getElementById("optTitle").value = v.optTitle;
       document.getElementById("optDesc").value = v.optDesc;
       document.getElementById("optTags").value = v.optTags.join(", ");
       document.getElementById("tCount").textContent = v.optTitle.length;
       document.getElementById("dCount").textContent = v.optDesc.length;
+      document.getElementById("aiTitleSuggestions").innerHTML = "";
       document.getElementById("thumbHeadline").value = v.origTitle.replace(/#\w+/g, "").trim().toUpperCase().slice(0, 38);
       customBgImg = null;
       drawThumbnail();
@@ -282,6 +293,94 @@
       v.optScore = evaluateSEO(v.optTitle, v.optDesc, v.optTags);
       document.getElementById("tCount").textContent = v.optTitle.length;
       document.getElementById("dCount").textContent = v.optDesc.length;
+    }
+
+    async function runLiveResearchAndAI() {
+      const v = allVideos.find(x => x.id === selectedId);
+      const gKey = document.getElementById("geminiKey").value.trim();
+      const status = document.getElementById("status");
+      if (!v || !accessToken) return;
+      if (!gKey) { status.textContent = "Paste your Gemini API key in the top box first."; return; }
+
+      const btn = document.getElementById("researchBtn");
+      btn.disabled = true;
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      const topic = v.origTitle.replace(/#\w+/g, "").trim();
+
+      try {
+        status.textContent = `1/2 Searching top 10 YouTube competitors for "${topic}"...`;
+        const sRes = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&maxResults=10&q=${encodeURIComponent(topic)}`, { headers });
+        const sData = await sRes.json();
+        const ids = (sData.items || []).map(i => i.id.videoId).filter(Boolean);
+
+        let competitors = [];
+        if (ids.length) {
+          const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${ids.join(",")}`, { headers });
+          const vData = await vRes.json();
+          competitors = (vData.items || []).map(c => ({
+            title: c.snippet.title,
+            views: Number(c.statistics.viewCount || 0),
+            tags: (c.snippet.tags || []).slice(0, 12)
+          }));
+        }
+
+        document.getElementById("compResults").innerHTML = competitors.map(c => `
+          <div class="comp-item">
+            <strong>${c.title}</strong>
+            <div style="color:var(--green); font-size:0.75rem; margin:2px 0">${c.views.toLocaleString()} views</div>
+            <div style="color:var(--muted); font-size:0.75rem">${c.tags.length ? c.tags.join(", ") : "No public tags"}</div>
+          </div>`).join("") || "No competitor data found.";
+
+        status.textContent = "2/2 Running Gemini AI keyword & SEO optimization...";
+        const prompt = `You are a YouTube SEO expert. Optimize this video using the real top-ranking competitor data below.
+Original Title: ${v.origTitle}
+Original Description: ${v.origDesc.slice(0, 400)}
+Top Competing Videos (Title | Views | Tags):
+${competitors.map(c => `- ${c.title} | ${c.views} views | Tags: ${c.tags.join(", ")}`).join("\n")}
+
+Return ONLY valid JSON with this exact schema:
+{"titles":[{"text":"...","score":95}],"description":"...","tags":["..."]}
+Provide 3 high-CTR titles (under 90 chars), 1 SEO-rich description (with top keywords in first 2 lines + 3 hashtags), and 12-15 high-intent ranking tags.`;
+
+        const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(gKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const gData = await gRes.json();
+        const raw = gData.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!raw) throw new Error(gData.error?.message || "No AI response returned.");
+        const ai = JSON.parse(raw);
+
+        if (ai.titles && ai.titles.length) {
+          document.getElementById("aiTitleSuggestions").innerHTML = `<label>AI High-Scoring Titles (tap to apply)</label>` +
+            ai.titles.map(t => `<div class="s-box" onclick="applyAITitle('${t.text.replace(/'/g, "\\'")}')"><span>${t.text}</span><span class="score high">${t.score}</span></div>`).join("");
+          v.optTitle = ai.titles[0].text.slice(0, 100);
+        }
+        if (ai.description) v.optDesc = ai.description.slice(0, 5000);
+        if (ai.tags) v.optTags = ai.tags.slice(0, 15);
+
+        document.getElementById("optTitle").value = v.optTitle;
+        document.getElementById("optDesc").value = v.optDesc;
+        document.getElementById("optTags").value = v.optTags.join(", ");
+        syncEdit();
+        renderVideos();
+        status.textContent = "Live competitor research & AI SEO complete!";
+        showToast("AI SEO ready!");
+      } catch (err) {
+        status.textContent = "Research/AI error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function applyAITitle(text) {
+      document.getElementById("optTitle").value = text;
+      syncEdit();
+      showToast("Title applied!");
     }
 
     async function updateVideoSEO(v) {
@@ -328,10 +427,8 @@
       const headline = document.getElementById("thumbHeadline").value.trim() || "YOUR VIDEO TOPIC";
       const badge = document.getElementById("thumbBadge").value.trim();
       const palettes = {
-        dark_blue: ["#091326", "#1d4ed8", "#fbbf24"],
-        crimson: ["#1a090c", "#b91c1c", "#facc15"],
-        emerald: ["#061a14", "#047857", "#fde047"],
-        purple: ["#130a24", "#7c3aed", "#38bdf8"]
+        dark_blue: ["#091326", "#1d4ed8", "#fbbf24"], crimson: ["#1a090c", "#b91c1c", "#facc15"],
+        emerald: ["#061a14", "#047857", "#fde047"], purple: ["#130a24", "#7c3aed", "#38bdf8"]
       };
       const [c1, c2, accent] = palettes[theme];
       const grad = ctx.createLinearGradient(0, 0, 1280, 720);
@@ -397,4 +494,3 @@
   </script>
 </body>
 </html>
-
