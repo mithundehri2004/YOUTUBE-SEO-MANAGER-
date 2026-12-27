@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouTube SEO &amp; Thumbnail Studio</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0f1219" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -56,7 +59,6 @@
       <span style="font-size:0.78rem; color:var(--muted)" id="authStatus">Not signed in</span>
     </header>
 
-    <!-- Google Sign-In -->
     <div class="card">
       <label>Google OAuth 2.0 Web Client ID (pre-configured)</label>
       <input id="clientId" type="text" value="580454673314-amh81en4jcmc9adovatqp14h1fc73ats.apps.googleusercontent.com" />
@@ -67,7 +69,6 @@
       <div id="status" style="font-size:0.83rem; color:var(--muted); margin-top:8px"></div>
     </div>
 
-    <!-- Video List -->
     <div class="card">
       <label>Channel Videos (<span id="videoCount">0</span>)</label>
       <div class="video-list" id="videoList">
@@ -75,14 +76,12 @@
       </div>
     </div>
 
-    <!-- SEO & Thumbnail Workspace -->
     <div class="card hidden" id="workspace">
       <div class="tabs">
         <div class="tab active" onclick="switchTab('seo', this)">Full SEO Package</div>
         <div class="tab" onclick="switchTab('thumb', this)">Thumbnail Designer (1280×720)</div>
       </div>
 
-      <!-- SEO Tab -->
       <div id="pane-seo">
         <div class="row" style="justify-content:space-between; margin-top:0; margin-bottom:10px">
           <strong id="editorHeader">Video SEO</strong>
@@ -96,7 +95,6 @@
         <textarea id="optTags" rows="2" oninput="syncEdit()"></textarea>
       </div>
 
-      <!-- Thumbnail Designer Tab -->
       <div id="pane-thumb" class="hidden">
         <div class="grid">
           <div>
@@ -121,9 +119,7 @@
             <input id="thumbBgFile" type="file" accept="image/*" onchange="loadBgImage(event)" />
           </div>
         </div>
-
         <canvas id="thumbCanvas" width="1280" height="720"></canvas>
-
         <div class="row">
           <button class="btn btn-ghost" onclick="downloadThumbnail()">⬇ Download PNG</button>
           <button class="btn btn-green" onclick="pushThumbnailToYouTube()">🚀 Set Thumbnail on YouTube Studio</button>
@@ -131,10 +127,8 @@
       </div>
     </div>
   </div>
-
   <div class="toast" id="toast">Done!</div>
-
-  <script>
+    <script>
     const DEFAULT_CLIENT_ID = "580454673314-amh81en4jcmc9adovatqp14h1fc73ats.apps.googleusercontent.com";
     let accessToken = null;
     let allVideos = [];
@@ -162,7 +156,6 @@
     function signInWithGoogle() {
       const cid = document.getElementById("clientId").value.trim() || DEFAULT_CLIENT_ID;
       localStorage.setItem("yt_oauth_client_id", cid);
-
       const client = google.accounts.oauth2.initTokenClient({
         client_id: cid,
         scope: "https://www.googleapis.com/auth/youtube",
@@ -211,13 +204,9 @@
         status.textContent = "Fetching channel uploads...";
         const chRes = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&mine=true", { headers });
         const chData = await chRes.json();
-        if (!chData.items || !chData.items.length) {
-          status.textContent = "No YouTube channel found on this Gmail account.";
-          return;
-        }
+        if (!chData.items || !chData.items.length) { status.textContent = "No YouTube channel found on this Gmail account."; return; }
         const chTitle = chData.items[0].snippet.title;
         const uploadsId = chData.items[0].contentDetails.relatedPlaylists.uploads;
-
         let videoIds = [], pageToken = "";
         do {
           const pRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&playlistId=${uploadsId}&maxResults=50&pageToken=${pageToken}`, { headers });
@@ -225,7 +214,6 @@
           (pData.items || []).forEach(it => videoIds.push(it.contentDetails.videoId));
           pageToken = pData.nextPageToken || "";
         } while (pageToken);
-
         allVideos = [];
         for (let i = 0; i < videoIds.length; i += 50) {
           const batch = videoIds.slice(i, i + 50).join(",");
@@ -233,29 +221,22 @@
           const vData = await vRes.json();
           (vData.items || []).forEach(v => {
             const item = {
-              id: v.id,
-              categoryId: v.snippet.categoryId || "22",
-              origTitle: v.snippet.title || "",
-              origDesc: v.snippet.description || "",
-              origTags: v.snippet.tags || [],
+              id: v.id, categoryId: v.snippet.categoryId || "22",
+              origTitle: v.snippet.title || "", origDesc: v.snippet.description || "", origTags: v.snippet.tags || [],
               thumb: (v.snippet.thumbnails.medium || v.snippet.thumbnails.default || {}).url || "",
-              views: Number(v.statistics.viewCount || 0),
-              synced: false
+              views: Number(v.statistics.viewCount || 0), synced: false
             };
             item.origScore = evaluateSEO(item.origTitle, item.origDesc, item.origTags);
             Object.assign(item, buildOptimization(item));
             allVideos.push(item);
           });
         }
-
         document.getElementById("videoCount").textContent = allVideos.length;
         document.getElementById("pushAllBtn").disabled = allVideos.length === 0;
         status.textContent = `Connected to "${chTitle}" — loaded ${allVideos.length} videos.`;
         renderVideos();
         if (allVideos.length) selectVideo(allVideos[0].id);
-      } catch (err) {
-        status.textContent = "Error: " + err.message;
-      }
+      } catch (err) { status.textContent = "Error: " + err.message; }
     }
 
     function renderVideos() {
@@ -271,8 +252,7 @@
               </div>
             </div>
             <span class="score ${cls}">${v.optScore}</span>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -308,10 +288,7 @@
       const res = await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet", {
         method: "PUT",
         headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: v.id,
-          snippet: { title: v.optTitle, description: v.optDesc, tags: v.optTags, categoryId: v.categoryId }
-        })
+        body: JSON.stringify({ id: v.id, snippet: { title: v.optTitle, description: v.optDesc, tags: v.optTags, categoryId: v.categoryId } })
       });
       if (!res.ok) throw new Error((await res.json()).error?.message || "Update failed");
       v.synced = true;
@@ -320,13 +297,8 @@
     async function pushCurrentSEO() {
       const v = allVideos.find(x => x.id === selectedId);
       if (!v) return;
-      try {
-        await updateVideoSEO(v);
-        renderVideos();
-        showToast("SEO pushed to YouTube Studio!");
-      } catch (err) {
-        document.getElementById("status").textContent = "SEO update error: " + err.message;
-      }
+      try { await updateVideoSEO(v); renderVideos(); showToast("SEO pushed to YouTube Studio!"); }
+      catch (err) { document.getElementById("status").textContent = "SEO update error: " + err.message; }
     }
 
     async function pushAllSEO() {
@@ -334,15 +306,8 @@
       let count = 0;
       for (const v of allVideos) {
         if (v.synced) continue;
-        try {
-          await updateVideoSEO(v);
-          count++;
-          status.textContent = `Updating SEO: ${count}/${allVideos.length}...`;
-          renderVideos();
-        } catch (err) {
-          status.textContent = `Stopped: ${err.message}`;
-          return;
-        }
+        try { await updateVideoSEO(v); count++; status.textContent = `Updating SEO: ${count}/${allVideos.length}...`; renderVideos(); }
+        catch (err) { status.textContent = `Stopped: ${err.message}`; return; }
       }
       status.textContent = `All ${count} videos updated live in YouTube Studio!`;
       showToast("All SEO live!");
@@ -362,7 +327,6 @@
       const theme = document.getElementById("thumbTheme").value;
       const headline = document.getElementById("thumbHeadline").value.trim() || "YOUR VIDEO TOPIC";
       const badge = document.getElementById("thumbBadge").value.trim();
-
       const palettes = {
         dark_blue: ["#091326", "#1d4ed8", "#fbbf24"],
         crimson: ["#1a090c", "#b91c1c", "#facc15"],
@@ -370,54 +334,33 @@
         purple: ["#130a24", "#7c3aed", "#38bdf8"]
       };
       const [c1, c2, accent] = palettes[theme];
-
       const grad = ctx.createLinearGradient(0, 0, 1280, 720);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(1, c2);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1280, 720);
-
+      grad.addColorStop(0, c1); grad.addColorStop(1, c2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1280, 720);
       if (customBgImg) {
-        ctx.save();
-        ctx.globalAlpha = 0.55;
+        ctx.save(); ctx.globalAlpha = 0.55;
         const scale = Math.max(1280 / customBgImg.width, 720 / customBgImg.height);
         const w = customBgImg.width * scale, h = customBgImg.height * scale;
         ctx.drawImage(customBgImg, (1280 - w) / 2, (720 - h) / 2, w, h);
         ctx.restore();
       }
-
       const ov = ctx.createLinearGradient(0, 0, 1280, 0);
-      ov.addColorStop(0, "rgba(0,0,0,0.78)");
-      ov.addColorStop(1, "rgba(0,0,0,0.22)");
-      ctx.fillStyle = ov;
-      ctx.fillRect(0, 0, 1280, 720);
-
-      ctx.fillStyle = accent;
-      ctx.fillRect(0, 0, 18, 720);
-
+      ov.addColorStop(0, "rgba(0,0,0,0.78)"); ov.addColorStop(1, "rgba(0,0,0,0.22)");
+      ctx.fillStyle = ov; ctx.fillRect(0, 0, 1280, 720);
+      ctx.fillStyle = accent; ctx.fillRect(0, 0, 18, 720);
       if (badge) {
-        ctx.font = "900 32px sans-serif";
-        ctx.fillStyle = accent;
+        ctx.font = "900 32px sans-serif"; ctx.fillStyle = accent;
         ctx.fillRect(68, 92, ctx.measureText(badge.toUpperCase()).width + 44, 58);
-        ctx.fillStyle = "#0b0f17";
-        ctx.fillText(badge.toUpperCase(), 90, 132);
+        ctx.fillStyle = "#0b0f17"; ctx.fillText(badge.toUpperCase(), 90, 132);
       }
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 88px sans-serif";
-      ctx.shadowColor = "rgba(0,0,0,0.8)";
-      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 88px sans-serif";
+      ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 18;
       const words = headline.split(/\s+/);
-            let line = "", y = 275;
+      let line = "", y = 275;
       for (const word of words) {
         const test = line ? line + " " + word : word;
-        if (ctx.measureText(test).width > 1100 && line) {
-          ctx.fillText(line, 68, y);
-          line = word;
-          y += 105;
-        } else {
-          line = test;
-        }
+        if (ctx.measureText(test).width > 1100 && line) { ctx.fillText(line, 68, y); line = word; y += 105; }
+        else { line = test; }
       }
       if (line) ctx.fillText(line, 68, y);
       ctx.shadowBlur = 0;
@@ -444,11 +387,14 @@
           if (!res.ok) throw new Error((await res.json()).error?.message || "Thumbnail upload failed");
           document.getElementById("status").textContent = "Custom thumbnail updated live in YouTube Studio!";
           showToast("Thumbnail is live!");
-        } catch (err) {
-          document.getElementById("status").textContent = "Thumbnail error: " + err.message;
-        }
+        } catch (err) { document.getElementById("status").textContent = "Thumbnail error: " + err.message; }
       }, "image/png");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
     }
   </script>
 </body>
 </html>
+
